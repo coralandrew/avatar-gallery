@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Avatar Gallery - Black & Yellow</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <style>
+      :root {
+        --bg-dark: #000000;
+        --bg-darker: #0a0a0a;
+        --yellow-primary: #FFD700;
+        --yellow-light: #FFED4E;
+        --yellow-dark: #B8860B;
+        --text-light: #F5F5F5;
+      }
+
+      body {
+        background-color: var(--bg-dark);
+        color: var(--text-light);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+      }
+
+      .navbar {
+        background-color: var(--bg-darker) !important;
+        border-bottom: 2px solid var(--yellow-primary);
+      }
+
+      .navbar-brand {
+        color: var(--yellow-primary) !important;
+        font-weight: bold;
+        font-size: 1.5rem;
+      }
+
+      .search-container {
+        background-color: var(--bg-darker);
+        padding: 2rem 0;
+        border-bottom: 1px solid #333;
+      }
+
+      .search-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .search-input-wrapper {
+        flex: 1;
+        min-width: 200px;
+      }
+
+      .search-buttons {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .form-control {
+        background-color: #1a1a1a;
+        border: 2px solid #333;
+        color: var(--text-light);
+      }
+
+      .form-control:focus {
+        background-color: #1a1a1a;
+        border-color: var(--yellow-primary);
+        color: var(--text-light);
+        box-shadow: 0 0 0 0.25rem rgba(255, 215, 0, 0.25);
+      }
+
+      .btn-search {
+        background-color: var(--yellow-primary);
+        color: var(--bg-dark);
+        border: none;
+        font-weight: bold;
+        padding: 0.5rem 1.5rem;
+        white-space: nowrap;
+      }
+
+      .btn-search:hover {
+        background-color: var(--yellow-dark);
+        color: var(--bg-dark);
+      }
+
+      .btn-outline-yellow {
+        border-color: var(--yellow-primary);
+        color: var(--yellow-primary);
+        padding: 0.5rem 1.5rem;
+        white-space: nowrap;
+      }
+
+      .btn-outline-yellow:hover {
+        background-color: var(--yellow-primary);
+        color: var(--bg-dark);
+        border-color: var(--yellow-primary);
+      }
+
+      .gallery-container {
+        padding: 2rem 0;
+        min-height: 400px;
+      }
+
+      /* Gallery grid layout */
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin: 0;
+      }
+
+      @media (max-width: 992px) {
+        .gallery-grid {
+          grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+          gap: 1.2rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .gallery-grid {
+          grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+          gap: 1rem;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .gallery-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 0.75rem;
+        }
+        
+        .search-wrapper {
+          flex-direction: column;
+        }
+
+        .search-buttons {
+          width: 100%;
+        }
+
+        .btn-search,
+        .btn-outline-yellow {
+          flex: 1;
+        }
+      }
+
+      .card {
+        background-color: var(--bg-darker);
+        border: 1px solid #333;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(255, 215, 0, 0.3);
+        border-color: var(--yellow-primary);
+      }
+
+      .card-img-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 100%; /* Square aspect ratio for avatars */
+        overflow: hidden;
+        background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+      }
+
+      .card-img-top {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+
+      .card:hover .card-img-top {
+        transform: scale(1.05);
+      }
+
+      .card-body {
+        padding: 1rem;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .character-name {
+        color: var(--yellow-primary);
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+        text-align: center;
+        word-break: break-word;
+        min-height: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .character-affiliation {
+        color: #888;
+        font-size: 0.9rem;
+        text-align: center;
+        font-style: italic;
+        margin-top: auto;
+      }
+
+      .pagination-container {
+        padding: 2rem 0;
+        border-top: 1px solid #333;
+      }
+
+      .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem;
+      }
+
+      .page-link {
+        background-color: var(--bg-darker);
+        border-color: #333;
+        color: var(--yellow-primary);
+        min-width: 40px;
+        text-align: center;
+        cursor: pointer;
+      }
+
+      .page-link:hover {
+        background-color: var(--yellow-primary);
+        border-color: var(--yellow-primary);
+        color: var(--bg-dark);
+      }
+
+      .page-item.active .page-link {
+        background-color: var(--yellow-primary);
+        border-color: var(--yellow-primary);
+        color: var(--bg-dark);
+      }
+
+      .loading-spinner {
+        text-align: center;
+        padding: 3rem;
+        color: var(--yellow-primary);
+      }
+
+      .no-results {
+        text-align: center;
+        padding: 3rem;
+        color: var(--yellow-primary);
+      }
+
+      .alert-info {
+        background-color: rgba(255, 215, 0, 0.1);
+        border-color: var(--yellow-primary);
+        color: var(--yellow-light);
+        text-align: center;
+        margin: 2rem auto;
+        max-width: 500px;
+      }
+
+      /* Filters section */
+      .filters-container {
+        background-color: var(--bg-darker);
+        padding: 1.5rem 0;
+        border-bottom: 1px solid #333;
+      }
+
+      .filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: center;
+      }
+
+      .filter-btn {
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        color: var(--text-light);
+        padding: 0.75rem 1.25rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 140px;
+        justify-content: center;
+      }
+
+      .filter-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2);
+      }
+
+      .filter-btn.active {
+        font-weight: bold;
+        border-width: 2px;
+      }
+
+      /* Nation-specific button styles */
+      .filter-btn[data-filter="all"] {
+        border-color: var(--yellow-primary);
+        color: var(--yellow-primary);
+      }
+
+      .filter-btn[data-filter="all"]:hover,
+      .filter-btn[data-filter="all"].active {
+        background-color: var(--yellow-primary);
+        color: var(--bg-dark);
+      }
+
+      .filter-btn[data-filter="Fire Nation"] {
+        border-color: #D0021B;
+        color: #D0021B;
+      }
+
+      .filter-btn[data-filter="Fire Nation"]:hover,
+      .filter-btn[data-filter="Fire Nation"].active {
+        background-color: #D0021B;
+        color: white;
+      }
+
+      .filter-btn[data-filter="Water Tribe"] {
+        border-color: #4A90E2;
+        color: #4A90E2;
+      }
+
+      .filter-btn[data-filter="Water Tribe"]:hover,
+      .filter-btn[data-filter="Water Tribe"].active {
+        background-color: #4A90E2;
+        color: white;
+      }
+
+      .filter-btn[data-filter="Earth Kingdom"] {
+        border-color: #7ED321;
+        color: #7ED321;
+      }
+
+      .filter-btn[data-filter="Earth Kingdom"]:hover,
+      .filter-btn[data-filter="Earth Kingdom"].active {
+        background-color: #7ED321;
+        color: white;
+      }
+
+      .filter-btn[data-filter="Air Nomads"] {
+        border-color: #F5A623;
+        color: #F5A623;
+      }
+
+      .filter-btn[data-filter="Air Nomads"]:hover,
+      .filter-btn[data-filter="Air Nomads"].active {
+        background-color: #F5A623;
+        color: white;
+      }
+
+      .filter-btn[data-filter="Team Avatar"] {
+        border-color: #9013FE;
+        color: #9013FE;
+      }
+
+      .filter-btn[data-filter="Team Avatar"]:hover,
+      .filter-btn[data-filter="Team Avatar"].active {
+        background-color: #9013FE;
+        color: white;
+      }
+
+      /* Stats info */
+      .stats-info {
+        background-color: var(--bg-darker);
+        padding: 1rem;
+        border-radius: 8px;
+        border: 1px solid #333;
+        margin-bottom: 1.5rem;
+        text-align: center;
+      }
+
+      .stats-info h5 {
+        color: var(--yellow-primary);
+        margin-bottom: 0.5rem;
+      }
+
+      .stats-info p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #888;
+      }
+
+      /* Nation badges */
+      .nation-badge {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        margin: 0.25rem;
+      }
+
+      .water-badge {
+        background-color: rgba(74, 144, 226, 0.2);
+        color: #4A90E2;
+      }
+
+      .earth-badge {
+        background-color: rgba(126, 211, 33, 0.2);
+        color: #7ED321;
+      }
+
+      .fire-badge {
+        background-color: rgba(208, 2, 27, 0.2);
+        color: #D0021B;
+      }
+
+      .air-badge {
+        background-color: rgba(245, 166, 35, 0.2);
+        color: #F5A623;
+      }
+
+      /* Animation for gallery items */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .gallery-item {
+        animation: fadeInUp 0.5s ease-out;
+      }
+
+      /* Sound control */
+      .sound-control {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+        background-color: var(--bg-darker);
+        border: 2px solid var(--yellow-primary);
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .sound-control:hover {
+        background-color: var(--yellow-primary);
+        transform: scale(1.1);
+      }
+
+      .sound-control i {
+        font-size: 1.5rem;
+        color: var(--yellow-primary);
+      }
+
+      .sound-control:hover i {
+        color: var(--bg-dark);
+      }
+
+      .sound-control.muted {
+        opacity: 0.7;
+        border-color: #888;
+      }
+
+      .sound-control.muted i {
+        color: #888;
+      }
+
+      /* Nation-specific card borders */
+      .fire-nation {
+        border-left: 4px solid #D0021B;
+      }
+      
+      .water-nation {
+        border-left: 4px solid #4A90E2;
+      }
+      
+      .earth-nation {
+        border-left: 4px solid #7ED321;
+      }
+      
+      .air-nation {
+        border-left: 4px solid #F5A623;
+      }
+      
+      .avatar-nation {
+        border-left: 4px solid #9013FE;
+      }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+          <a class="navbar-brand" href="#">Avatar Gallery</a>
+        </div>
+    </nav>
+
+    <!-- Search Container -->
+    <div class="search-container">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-12 col-md-10 col-lg-8">
+            <div class="search-wrapper">
+              <div class="search-input-wrapper">
+                <input type="text" class="form-control" id="searchInput" placeholder="Search by character name..." aria-label="Search">
+              </div>
+              <div class="search-buttons">
+                <button class="btn btn-search" type="button" id="searchBtn">Search</button>
+                <button class="btn btn-outline-yellow" type="button" id="clearBtn">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters Container -->
+    <div class="filters-container">
+      <div class="container">
+        <div class="filter-buttons" id="filterButtons">
+          <button class="filter-btn active" data-filter="all">👑 All Characters</button>
+          <button class="filter-btn" data-filter="Fire Nation">🔥 Fire Nation</button>
+          <button class="filter-btn" data-filter="Water Tribe">🌊 Water Tribe</button>
+          <button class="filter-btn" data-filter="Earth Kingdom">🌍 Earth Kingdom</button>
+          <button class="filter-btn" data-filter="Air Nomads">🌬️ Air Nomads</button>
+          <button class="filter-btn" data-filter="Team Avatar">🛡️ Team Avatar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gallery Container -->
+    <div class="container gallery-container">
+      <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+        <div class="spinner-border text-warning" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3">Loading characters from the Avatar world...</p>
+      </div>
+
+      <div id="noResults" class="no-results" style="display: none;">
+        <h4>No characters found</h4>
+        <p>Try a different search term or filter.</p>
+      </div>
+
+      <!-- Stats Info -->
+      <div id="statsInfo" class="stats-info" style="display: none;">
+        <h5>Avatar Characters</h5>
+        <p id="statsText">Loading statistics...</p>
+      </div>
+
+      <!-- Gallery grid -->
+      <div id="galleryGrid" class="gallery-grid">
+        <!-- Characters will be dynamically loaded here -->
+      </div>
+    </div>
+
+    <!-- Pagination Container -->
+    <div class="pagination-container">
+      <div class="container">
+        <nav aria-label="Page navigation">
+          <ul class="pagination justify-content-center" id="pagination">
+            <!-- Pagination will be dynamically generated here -->
+          </ul>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Sound Control -->
+    <div class="sound-control" id="soundControl" title="Toggle Sounds">
+      <i class="fas fa-volume-up"></i>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script>
+      // Configuration
+      const API_BASE_URL = 'https://last-airbender-api.fly.dev/api/v1/characters';
+      const IMAGES_PER_PAGE = 20;
+      const TOTAL_CHARACTERS = 497;
+      let currentPage = 1;
+      let allCharacters = [];
+      let filteredCharacters = [];
+      let searchQuery = '';
+      let currentFilter = 'all';
+      let totalPages = Math.ceil(TOTAL_CHARACTERS / IMAGES_PER_PAGE);
+      let soundEnabled = true;
+
+      // DOM Elements
+      const galleryGrid = document.getElementById('galleryGrid');
+      const pagination = document.getElementById('pagination');
+      const searchInput = document.getElementById('searchInput');
+      const searchBtn = document.getElementById('searchBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const loadingSpinner = document.getElementById('loadingSpinner');
+      const noResults = document.getElementById('noResults');
+      const statsInfo = document.getElementById('statsInfo');
+      const statsText = document.getElementById('statsText');
+      const filterButtons = document.getElementById('filterButtons');
+      const soundControl = document.getElementById('soundControl');
+
+      // Audio context for sound effects
+      let audioContext;
+
+      // Initialize
+      document.addEventListener('DOMContentLoaded', () => {
+        fetchCharacters();
+        setupEventListeners();
+      });
+
+      function setupEventListeners() {
+        searchBtn.addEventListener('click', handleSearch);
+        clearBtn.addEventListener('click', handleClear);
+        
+        searchInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            handleSearch();
+          }
+        });
+
+        // Filter button listeners
+        filterButtons.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const filter = btn.dataset.filter;
+            
+            // Play sound for the selected filter
+            if (soundEnabled) {
+              playNationSound(filter);
+            }
+            
+            handleFilterChange(filter);
+            
+            // Update active state
+            filterButtons.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+          });
+        });
+
+        // Sound control listener
+        soundControl.addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          
+          if (soundEnabled) {
+            soundControl.classList.remove('muted');
+            soundControl.innerHTML = '<i class="fas fa-volume-up"></i>';
+            
+            // Resume audio context if it was suspended
+            if (audioContext && audioContext.state === 'suspended') {
+              audioContext.resume();
+            }
+          } else {
+            soundControl.classList.add('muted');
+            soundControl.innerHTML = '<i class="fas fa-volume-mute"></i>';
+          }
+        });
+
+        // Initialize audio context on first user interaction
+        document.addEventListener('click', initAudioContext, { once: true });
+      }
+
+      function initAudioContext() {
+        try {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          console.log('Audio context initialized');
+        } catch (error) {
+          console.warn('Audio context initialization failed:', error);
+          soundEnabled = false;
+          soundControl.classList.add('muted');
+        }
+      }
+
+      function playNationSound(nation) {
+        if (!soundEnabled || !audioContext) return;
+
+        try {
+          // Use your working playCardClickSound function for both filter and card clicks
+          playCardClickSound(nation);
+        } catch (error) {
+          console.warn('Failed to play sound:', error);
+        }
+      }
+
+      function playCardClickSound(nation) {
+        if (!soundEnabled || !audioContext) return;
+
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        const tones = {
+          'Fire Nation': 180,
+          'Water Tribe': 420,
+          'Earth Kingdom': 90,
+          'Air Nomads': 880,
+          'Team Avatar': 660,
+          'all': 300
+        };
+
+        osc.frequency.value = tones[nation] || 300;
+        osc.type = nation === 'Fire Nation' ? 'sawtooth' : 'sine';
+
+        gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          audioContext.currentTime + 0.25
+        );
+
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+
+        osc.start();
+        osc.stop(audioContext.currentTime + 0.25);
+      }
+
+      // Fetch characters from Avatar API with pagination
+      async function fetchCharacters(page = 1, filter = 'all', search = '') {
+        showLoading(true);
+        currentPage = page;
+        
+        try {
+          let url = `${API_BASE_URL}?perPage=${IMAGES_PER_PAGE}&page=${page}`;
+          
+          // Apply filters based on selection
+          if (search) {
+            url = `${API_BASE_URL}?name=${encodeURIComponent(search)}&perPage=${IMAGES_PER_PAGE}&page=${page}`;
+          } else if (filter !== 'all') {
+            // Handle special cases for Team Avatar
+            if (filter === 'Team Avatar') {
+              url = `${API_BASE_URL}?allies=Aang&perPage=${IMAGES_PER_PAGE}&page=${page}`;
+            } else {
+              url = `${API_BASE_URL}?affiliation=${encodeURIComponent(filter)}&perPage=${IMAGES_PER_PAGE}&page=${page}`;
+            }
+          }
+          
+          const response = await fetch(url);
+          
+          if (!response.ok) {
+            throw new Error(`Failed to fetch characters: ${response.status}`);
+          }
+          
+          const data = await response.json();
+          
+          if (!Array.isArray(data)) {
+            throw new Error('Invalid data format received from API');
+          }
+          
+          // Process characters with image validation
+          filteredCharacters = data.map(character => ({
+            id: character._id || character.id || Math.random().toString(36).substr(2, 9),
+            name: character.name || 'Unknown Character',
+            avatar: character.photoUrl || character.photo || character.imageUrl || '',
+            affiliation: character.affiliation || character.nation || 'Unknown',
+            enemies: character.enemies || [],
+            allies: character.allies || []
+          }));
+          
+          // Filter out characters without valid images and add fallbacks
+          filteredCharacters = filteredCharacters.filter(char => {
+            if (!char.avatar || char.avatar.includes('static.wikia.nocookie.net')) {
+              char.avatar = getFallbackImage(char.affiliation);
+              return true; // Keep with fallback
+            }
+            return true;
+          });
+          
+          renderStats();
+          renderGallery();
+          renderPagination();
+          statsInfo.style.display = 'block';
+          
+        } catch (error) {
+          console.error('Error fetching characters:', error);
+          galleryGrid.innerHTML = `
+            <div class="col-12">
+              <div class="alert alert-info">
+                <h5>Error Loading Characters</h5>
+                <p>${error.message}</p>
+                <button class="btn btn-outline-yellow mt-2" onclick="fetchCharacters()">Retry</button>
+              </div>
+            </div>
+          `;
+        } finally {
+          showLoading(false);
+        }
+      }
+
+      // Get appropriate fallback image based on affiliation
+      function getFallbackImage(affiliation) {
+        if (!affiliation) return 'https://static.wikia.nocookie.net/avatar/images/9/9f/Airbending_emblem.png';
+        
+        affiliation = affiliation.toLowerCase();
+        
+        if (affiliation.includes('water')) return 'https://static.wikia.nocookie.net/avatar/images/6/6a/Waterbending_emblem.png';
+        if (affiliation.includes('earth')) return 'https://static.wikia.nocookie.net/avatar/images/0/00/Earthbending_emblem.png';
+        if (affiliation.includes('fire')) return 'https://static.wikia.nocookie.net/avatar/images/9/9a/Firebending_emblem.png';
+        if (affiliation.includes('air')) return 'https://static.wikia.nocookie.net/avatar/images/9/9f/Airbending_emblem.png';
+        
+        return 'https://static.wikia.nocookie.net/avatar/images/9/9f/Airbending_emblem.png';
+      }
+
+      // Handle filter change
+      function handleFilterChange(filter) {
+        currentFilter = filter;
+        currentPage = 1;
+        fetchCharacters(currentPage, currentFilter, searchQuery);
+      }
+
+      // Search functionality
+      function handleSearch() {
+        searchQuery = searchInput.value.trim();
+        currentPage = 1;
+        fetchCharacters(currentPage, currentFilter, searchQuery);
+      }
+
+      // Clear search
+      function handleClear() {
+        searchInput.value = '';
+        searchQuery = '';
+        currentPage = 1;
+        currentFilter = 'all';
+        
+        // Reset filter buttons
+        filterButtons.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.classList.remove('active');
+          if (btn.dataset.filter === 'all') {
+            btn.classList.add('active');
+          }
+        });
+        
+        fetchCharacters(currentPage, 'all', '');
+      }
+
+      // Render statistics
+      function renderStats() {
+        const displayCount = filteredCharacters.length;
+        const startIndex = (currentPage - 1) * IMAGES_PER_PAGE + 1;
+        const endIndex = Math.min(startIndex + displayCount - 1, TOTAL_CHARACTERS);
+        
+        statsText.innerHTML = `
+          Showing ${displayCount} characters (${startIndex}-${endIndex} of ${TOTAL_CHARACTERS}) • 
+          <span class="fire-badge nation-badge">🔥 ${countByNation('Fire')}</span>
+          <span class="water-badge nation-badge">🌊 ${countByNation('Water')}</span>
+          <span class="earth-badge nation-badge">🌍 ${countByNation('Earth')}</span>
+          <span class="air-badge nation-badge">🌬️ ${countByNation('Air')}</span>
+        `;
+      }
+
+      // Count characters by nation
+      function countByNation(nation) {
+        return filteredCharacters.filter(char => 
+          char.affiliation.toLowerCase().includes(nation.toLowerCase())
+        ).length;
+      }
+
+      // Render gallery
+      function renderGallery() {
+        galleryGrid.innerHTML = '';
+        noResults.style.display = 'none';
+
+        if (filteredCharacters.length === 0) {
+          noResults.style.display = 'block';
+          return;
+        }
+
+        filteredCharacters.forEach((character) => {
+          const galleryItem = document.createElement('div');
+          galleryItem.className = 'gallery-item';
+          
+          const card = document.createElement('div');
+          card.className = 'card';
+          
+          // Add nation-specific class for border
+          const affiliation = character.affiliation || '';
+          if (affiliation.includes('Fire')) card.classList.add('fire-nation');
+          else if (affiliation.includes('Water')) card.classList.add('water-nation');
+          else if (affiliation.includes('Earth')) card.classList.add('earth-nation');
+          else if (affiliation.includes('Air')) card.classList.add('air-nation');
+          else if (affiliation.includes('Team')) card.classList.add('avatar-nation');
+          
+          // Add click sound effect
+          card.addEventListener('click', () => {
+            let nationType = 'all';
+            if (affiliation.includes('Fire')) nationType = 'Fire Nation';
+            else if (affiliation.includes('Water')) nationType = 'Water Tribe';
+            else if (affiliation.includes('Earth')) nationType = 'Earth Kingdom';
+            else if (affiliation.includes('Air')) nationType = 'Air Nomads';
+            
+            playCardClickSound(nationType);
+            
+            // Show character info alert
+            const allies = character.allies && character.allies.length > 0 
+              ? `Allies: ${character.allies.slice(0, 3).join(', ')}${character.allies.length > 3 ? '...' : ''}`
+              : 'No known allies';
+              
+            alert(`Character: ${character.name}\nAffiliation: ${character.affiliation}\n${allies}`);
+          });
+          
+          // Image wrapper
+          const imgWrapper = document.createElement('div');
+          imgWrapper.className = 'card-img-wrapper';
+          
+          const img = document.createElement('img');
+          img.src = character.avatar;
+          img.className = 'card-img-top';
+          img.alt = `Avatar: ${character.name}`;
+          img.loading = 'lazy';
+          img.onerror = function() {
+            this.src = getFallbackImage(character.affiliation);
+          };
+          
+          const cardBody = document.createElement('div');
+          cardBody.className = 'card-body';
+          
+          const name = document.createElement('h5');
+          name.className = 'character-name';
+          name.textContent = character.name;
+          
+          const affiliationText = document.createElement('p');
+          affiliationText.className = 'character-affiliation';
+          affiliationText.textContent = character.affiliation;
+          
+          // Add allies count badge
+          if (character.allies && character.allies.length > 0) {
+            const alliesSpan = document.createElement('span');
+            alliesSpan.className = 'nation-badge';
+            alliesSpan.textContent = `🤝 ${character.allies.length}`;
+            affiliationText.appendChild(alliesSpan);
+          }
+          
+          imgWrapper.appendChild(img);
+          cardBody.appendChild(name);
+          cardBody.appendChild(affiliationText);
+          card.appendChild(imgWrapper);
+          card.appendChild(cardBody);
+          galleryItem.appendChild(card);
+          galleryGrid.appendChild(galleryItem);
+        });
+      }
+
+      // Render pagination
+      function renderPagination() {
+        pagination.innerHTML = '';
+
+        if (totalPages <= 1) {
+          return;
+        }
+
+        // Previous button
+        const prevLi = document.createElement('li');
+        prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+        const prevLink = document.createElement('a');
+        prevLink.className = 'page-link';
+        prevLink.href = '#';
+        prevLink.innerHTML = '&laquo; Previous';
+        if (currentPage > 1) {
+          prevLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            fetchCharacters(currentPage - 1, currentFilter, searchQuery);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+        prevLi.appendChild(prevLink);
+        pagination.appendChild(prevLi);
+
+        // Page numbers
+        const maxVisiblePages = 7;
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+        if (endPage - startPage < maxVisiblePages - 1) {
+          startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+          const li = document.createElement('li');
+          li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+          const link = document.createElement('a');
+          link.className = 'page-link';
+          link.href = '#';
+          link.textContent = i;
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            fetchCharacters(i, currentFilter, searchQuery);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          li.appendChild(link);
+          pagination.appendChild(li);
+        }
+
+        // Next button
+        const nextLi = document.createElement('li');
+        nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+        const nextLink = document.createElement('a');
+        nextLink.className = 'page-link';
+        nextLink.href = '#';
+        nextLink.innerHTML = 'Next &raquo;';
+        if (currentPage < totalPages) {
+          nextLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            fetchCharacters(currentPage + 1, currentFilter, searchQuery);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+        nextLi.appendChild(nextLink);
+        pagination.appendChild(nextLi);
+      }
+
+      // Show/hide loading spinner
+      function showLoading(show) {
+        loadingSpinner.style.display = show ? 'block' : 'none';
+        galleryGrid.style.display = show ? 'none' : 'grid';
+        if (statsInfo) statsInfo.style.display = show ? 'none' : 'block';
+      }
+    </script>
+</body>
+</html>
